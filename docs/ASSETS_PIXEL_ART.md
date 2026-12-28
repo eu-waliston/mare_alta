@@ -14,9 +14,25 @@ Grade: `4 colunas × 4 linhas`.
 | 2 | Esquerda | Idle A, Idle B, caminhada A, caminhada B |
 | 3 | Direita | Idle A, Idle B, caminhada A, caminhada B |
 
-O `player.gd` cria as animações `idle_*` e `walk_*` em `SpriteFrames`, recortando o atlas com `AtlasTexture`. O pivô do personagem fica no centro do quadro, com a colisão deslocada para a região dos pés.
+O `player.gd` cria as animações `idle_*` e `walk_*` em `SpriteFrames`, recortando o atlas com `AtlasTexture`. O pivô visual fica no centro do quadro, com a colisão deslocada para a região dos pés.
 
-## Tileset do lago
+## Texturas do terreno — versão 0.4.0
+
+Arquivos:
+
+- `assets/tilesets/ground_textures_atlas.png`
+- `assets/tilesets/ground_textures_tileset.tres`
+
+Dimensão do atlas: `256 × 128 px`; tile: `64 × 64 px`; grade: `4 colunas × 2 linhas`.
+
+| Linha | Conteúdo |
+|---|---|
+| 0 | Quatro variações da textura de grama enviada |
+| 1 | Quatro variações da textura de água enviada |
+
+As variações são obtidas por espelhamento/rotação e ajustes tonais discretos. O mapa escolhe variantes de forma determinística por coordenada para reduzir a repetição visual. Os arquivos-fonte `grass_64x64_s7.png` e `water_64x64_s7.png` foram enviados pelo responsável pelo projeto; a licença original não veio anexada e está registrada em `docs/ASSET_SOURCES.md`.
+
+## Tileset de detalhe do lago
 
 Arquivos:
 
@@ -25,40 +41,30 @@ Arquivos:
 
 Dimensão: `128 × 128 px`; tile: `16 × 16 px`; grade: `8 × 8`.
 
-| Coordenadas atlas (x, y) | Conteúdo |
-|---|---|
-| (0–3, 0) | Grama e variações |
-| (4–6, 0) | Caminho, pedras e flor |
-| (0–3, 1) | Água e variações |
-| (0–4, 2) | Margem, água rasa e transição |
-| (5, 2) | Pedras pequenas |
-| (0–3, 3) | Tábuas e bordas do píer |
-| (0–7, 4) | Rocha, junco, flora luminosa e objetos aquáticos |
-| (0–3, 5) | Caminho, pedra, musgo e água luminosa |
-| (0–7, 6–7) | Variações auxiliares de terreno e água |
+Este atlas continua responsável pela faixa de margem, tábuas do píer e pequenos detalhes. Ele é utilizado pela camada `DecorTiles`, sobre o terreno de 64 px em `GroundTiles`.
 
-A cena principal instancia duas `TileMapLayer`: `GroundTiles` para o terreno e `DecorTiles` para objetos com transparência. O primeiro mapa é montado em `world.gd` para facilitar ajustes de layout durante o protótipo.
+## Atlas de objetos ambientais — versão 0.4.0
 
-## Vegetação e objetos do lago
+Arquivos:
 
-Arquivo: `assets/environment/nature_spritesheet.png`  
-Dimensão: `128 × 64 px`; quadro: `32 × 32 px`; grade: `4 colunas × 2 linhas`.
+- `assets/environment/world_props_atlas.png`
+- `assets/environment/world_props_atlas.json`
 
-- Linha 0: quatro variações de árvores, incluindo uma árvore com detalhes bioluminescentes.
-- Linha 1: arbusto, juncos luminosos, rochas e cogumelos luminosos.
+Dimensão: `256 × 256 px`; célula: `64 × 64 px`; grade: `4 × 4`.
 
-O `World` instancia as árvores e os objetos por `AtlasTexture`, com alinhamento pelo ponto inferior central e modulação de cor durante o ciclo dia/noite.
+Contém quatro árvores, quatro elementos de vegetação, quatro elementos de madeira/fogueira, duas construções e dois animais. O manifesto JSON informa o pacote/arquivo de origem e a coordenada de cada célula. Os objetos são alinhados pelo centro inferior para que a posição de ancoragem represente a base do sprite.
 
 ## Efeito de água
 
 Arquivo: `assets/vfx/water_ripple_sheet.png`  
 Dimensão: `64 × 16 px`; quatro quadros de `16 × 16 px`.  
-O `World` cria quatro instâncias de `AnimatedSprite2D` com velocidades ligeiramente diferentes.
+O `World` cria instâncias de `AnimatedSprite2D` com velocidades ligeiramente diferentes.
 
 ## Regras de arte
 
 - Usar filtragem nearest-neighbor.
-- Não redimensionar os arquivos-fonte com interpolação bilinear.
+- Não redimensionar arquivos-fonte com interpolação bilinear.
+- Escalar sprites por fatores inteiros quando possível.
 - Manter contornos e detalhes alinhados à grade de pixels.
 - Evitar excesso de brilho: ciano é reservado para pontos de interesse.
-- Os spritesheets devem permanecer com fundo transparente.
+- Preservar transparência nos sprites de objetos.

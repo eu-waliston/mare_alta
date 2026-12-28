@@ -1,34 +1,29 @@
 # Roadmap técnico
 
-## Entrega 0.3.0 — Spritesheets e tileset do lago
+## Entrega 0.4.0 — integração de assets e exploração inicial
 
-- [x] Spritesheet do personagem em quatro direções.
-- [x] Animações idle e caminhada construídas via `SpriteFrames`/`AtlasTexture`.
-- [x] Tileset 16×16 do lago com grama, margem, água, píer e decoração.
-- [x] `TileMapLayer` separado para terreno e objetos decorativos.
-- [x] Folha de efeito de ondulação animada na água.
-- [x] Ciclo dia/noite aplicado como modulação do terreno e decoração.
-- [x] Documentação do layout dos atlas.
+- [x] Integrar as texturas de grama e água 64×64 em um atlas com variantes.
+- [x] Preservar o tileset de 16×16 para margem, píer e acabamento.
+- [x] Integrar atlas de árvores, arbustos, madeira, construções e animais.
+- [x] Registrar manifesto e licença dos sprites ambientais.
+- [x] Liberar movimentação pela margem e pelo píer.
+- [x] Bloquear água e objetos sólidos com colisões físicas.
+- [x] Preservar o ciclo dia/noite, água animada e sistema de pesca.
 
 ## Próximas entregas
-
-### PR 03 — Colisões e exploração
-
-- [ ] Colisões de margem, água, árvores e objetos.
-- [ ] Movimento além do píer dentro do mapa inicial.
-- [ ] Pontos de interação e pontos de pesca contextuais.
-- [ ] Câmera e limites do mundo.
 
 ### PR 04 — Pesca contextual
 
 - [ ] Direcionar o lançamento de acordo com a orientação do personagem.
 - [ ] Definir pontos de pesca e tabelas de espécies por local.
+- [ ] Criar feedback visual para áreas com atividade de peixes.
 - [ ] Adicionar iscas e primeiros atributos de equipamento.
 
 ### PR 05 — Catálogo e descobertas
 
-- [ ] Expandir para pelo menos 10 espécies.
+- [ ] Expandir para pelo menos 10 espécies de água doce.
 - [ ] Adicionar atributos de habitat, horário, raridade e aparência.
+- [ ] Criar sprites e animações para as espécies.
 - [ ] Implementar enciclopédia de peixes.
 
 ### PR 06 — Inventário e economia
@@ -39,10 +34,11 @@
 
 ### PR 07 — Mundo e polimento
 
-- [ ] Criar vila, floresta e novos pontos de pesca.
+- [ ] Criar novas regiões, incluindo uma área de água salgada.
 - [ ] Adicionar personagens, interações e eventos ambientais.
+- [ ] Integrar fauna marinha e vegetação de biomas específicos.
 - [ ] Melhorar opções de áudio, acessibilidade e salvamento.
 
 ## Critério para avançar
 
-A cena deve abrir sem erros na versão de Godot usada pelo projeto; o personagem precisa alternar corretamente entre as animações nas quatro direções; o `TileMapLayer` deve renderizar terreno e decoração; e o loop de pesca deve continuar funcional.
+A cena deve abrir sem erros na versão de Godot usada pelo projeto; o personagem precisa caminhar pela margem e pelo píer sem atravessar água ou objetos sólidos; os dois `TileMapLayer` devem renderizar suas respectivas escalas; os assets ambientais devem estar alinhados pelo ponto inferior; e o loop de pesca precisa continuar funcional.

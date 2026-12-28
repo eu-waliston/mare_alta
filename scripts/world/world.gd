@@ -1,10 +1,14 @@
 extends Node2D
 class_name MareAltaWorld
-## Cenário top-down retrofuturista montado com TileMapLayers e efeitos em pixel art.
+## Cenário top-down com texturas de terreno, assets de ambiente e colisões de exploração.
 
 signal period_changed(period: String)
 
 const FishingState = preload("res://scripts/systems/fishing_controller.gd").State
+const GROUND_TILESET: TileSet = preload("res://assets/tilesets/ground_textures_tileset.tres")
+const DECOR_TILESET: TileSet = preload("res://assets/tilesets/lake_tileset.tres")
+const WORLD_PROPS_ATLAS: Texture2D = preload("res://assets/environment/world_props_atlas.png")
+const WATER_RIPPLE_SHEET: Texture2D = preload("res://assets/vfx/water_ripple_sheet.png")
 
 @export var day_length_seconds: float = 240.0
 var controller: FishingController
@@ -14,18 +18,15 @@ var time_of_day: float = 0.43
 var night_amount: float = 0.92
 var current_period: String = "night"
 
-const LAKE_TILESET: TileSet = preload("res://assets/tilesets/lake_tileset.tres")
-const WATER_RIPPLE_SHEET: Texture2D = preload("res://assets/vfx/water_ripple_sheet.png")
-const NATURE_SHEET: Texture2D = preload("res://assets/environment/nature_spritesheet.png")
-
 @onready var ground_tiles: TileMapLayer = $GroundTiles
 @onready var decor_tiles: TileMapLayer = $DecorTiles
-var nature_sprites: Array[Sprite2D] = []
+var world_prop_sprites: Array[Sprite2D] = []
 
 func _ready() -> void:
     texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
     _build_lake_tiles()
-    _create_nature_sprites()
+    _create_world_props()
+    _create_water_collisions()
     _create_water_ripples()
 
 func _process(delta: float) -> void:
@@ -35,9 +36,9 @@ func _process(delta: float) -> void:
     var terrain_tint := Color(1.0, 1.0, 1.0).lerp(Color(0.58, 0.70, 0.88), night_amount * 0.58)
     ground_tiles.modulate = terrain_tint
     decor_tiles.modulate = Color(1.0, 1.0, 1.0).lerp(Color(0.72, 0.84, 1.0), night_amount * 0.36)
-    var nature_tint := Color(1.0, 1.0, 1.0).lerp(Color(0.66, 0.80, 0.96), night_amount * 0.42)
-    for nature_sprite in nature_sprites:
-        nature_sprite.modulate = nature_tint
+    var props_tint := Color(1.0, 1.0, 1.0).lerp(Color(0.66, 0.80, 0.96), night_amount * 0.30)
+    for prop_sprite in world_prop_sprites:
+        prop_sprite.modulate = props_tint
 
     var next_period := "night" if time_of_day >= 0.28 and time_of_day <= 0.78 else "day"
     if next_period != current_period:
@@ -46,8 +47,6 @@ func _process(delta: float) -> void:
     queue_redraw()
 
 func _draw() -> void:
-    # O terreno, a margem e o píer agora vêm do TileSet real.
-    # Este desenho contém apenas detalhes dinâmicos e elementos de cenário.
     _draw_grass_details(night_amount)
     _draw_water(night_amount)
     _draw_dock_lights(night_amount)
@@ -55,34 +54,32 @@ func _draw() -> void:
     _draw_fishing()
 
 func _build_lake_tiles() -> void:
-    ground_tiles.tile_set = LAKE_TILESET
-    decor_tiles.tile_set = LAKE_TILESET
+    # Terreno de 64 px usa as texturas enviadas; a camada de 16 px mantém
+    # margem, píer e pequenos detalhes sem misturar escalas no mesmo atlas.
+    ground_tiles.tile_set = GROUND_TILESET
+    decor_tiles.tile_set = DECOR_TILESET
     ground_tiles.clear()
     decor_tiles.clear()
 
+    for y in range(6):
+        for x in range(10):
+            var terrain_row := 0 if x < 4 else 1
+            var variant := posmod(x * 3 + y * 5 + x * y, 4)
+            ground_tiles.set_cell(Vector2i(x, y), 0, Vector2i(variant, terrain_row))
+
+    # Faixa de transição de 16 px entre a grama e a água.
     for y in range(23):
-        var shoreline_x := 15 + int(round(sin(float(y) * 0.31) * 1.2))
-        for x in range(40):
-            var atlas := Vector2i(0, 0)
-            if x >= shoreline_x:
-                var water_variant := posmod(x * 19 + y * 31 + x * y * 3 + (x % 3) * (y % 5), 4)
-                atlas = Vector2i(water_variant, 1)
-            elif x == shoreline_x - 1:
-                atlas = Vector2i(0, 2)
-            else:
-                var grass_variant := posmod(x * 7 + y * 17 + x * y, 4)
-                atlas = Vector2i(grass_variant, 0)
+        decor_tiles.set_cell(Vector2i(15, y), 0, Vector2i(0, 2))
 
-            # O píer cruza a margem e vira o principal espaço de circulação do MVP.
-            if x >= 9 and x <= 23 and y >= 10 and y <= 13:
-                var plank_variant := posmod(x + y, 2)
-                atlas = Vector2i(plank_variant, 3)
-                if y == 10 or y == 13:
-                    atlas = Vector2i(2, 3)
+    # Píer transversal: permanece caminhável e conecta a margem ao lago.
+    for y in range(10, 14):
+        for x in range(9, 24):
+            var plank_variant := posmod(x + y, 2)
+            var atlas := Vector2i(plank_variant, 3)
+            if y == 10 or y == 13:
+                atlas = Vector2i(2, 3)
+            decor_tiles.set_cell(Vector2i(x, y), 0, atlas)
 
-            ground_tiles.set_cell(Vector2i(x, y), 0, atlas)
-
-    # Objetos de cenário usam tiles transparentes em uma camada separada.
     var decorations: Array[Dictionary] = [
         {"cell": Vector2i(5, 5), "atlas": Vector2i(0, 4)},
         {"cell": Vector2i(12, 4), "atlas": Vector2i(1, 4)},
@@ -97,34 +94,74 @@ func _build_lake_tiles() -> void:
     for decoration in decorations:
         decor_tiles.set_cell(decoration["cell"], 0, decoration["atlas"])
 
-
-func _create_nature_sprites() -> void:
+func _create_world_props() -> void:
+    # Atlas 4x4 com sprites 64x64, alinhados pelo centro inferior.
+    # As coordenadas de âncora representam os pés/base de cada objeto.
     var props: Array[Dictionary] = [
-        {"cell": Vector2i(0, 0), "anchor": Vector2(43, 54)},
-        {"cell": Vector2i(1, 0), "anchor": Vector2(105, 47)},
-        {"cell": Vector2i(2, 0), "anchor": Vector2(37, 305)},
-        {"cell": Vector2i(0, 0), "anchor": Vector2(110, 337)},
-        {"cell": Vector2i(3, 0), "anchor": Vector2(195, 63)},
-        {"cell": Vector2i(1, 0), "anchor": Vector2(73, 145)},
-        {"cell": Vector2i(0, 1), "anchor": Vector2(151, 305)},
-        {"cell": Vector2i(1, 1), "anchor": Vector2(232, 113)},
-        {"cell": Vector2i(2, 1), "anchor": Vector2(211, 273)},
-        {"cell": Vector2i(3, 1), "anchor": Vector2(128, 270)},
+        {"id": "OakTree", "cell": Vector2i(0, 0), "anchor": Vector2(104, 148), "collision": Vector2(16, 10)},
+        {"id": "PineTree", "cell": Vector2i(1, 0), "anchor": Vector2(34, 286), "collision": Vector2(14, 10)},
+        {"id": "WillowTree", "cell": Vector2i(2, 0), "anchor": Vector2(235, 145), "collision": Vector2(14, 10)},
+        {"id": "BirchTree", "cell": Vector2i(3, 0), "anchor": Vector2(222, 326), "collision": Vector2(14, 10)},
+        {"id": "GreenBush", "cell": Vector2i(0, 1), "anchor": Vector2(132, 130), "collision": Vector2(24, 9)},
+        {"id": "BlueberryBush", "cell": Vector2i(1, 1), "anchor": Vector2(226, 275), "collision": Vector2(22, 9)},
+        {"id": "Fern", "cell": Vector2i(2, 1), "anchor": Vector2(40, 208), "collision": Vector2(14, 7)},
+        {"id": "TallGrass", "cell": Vector2i(3, 1), "anchor": Vector2(135, 333), "collision": Vector2(18, 6)},
+        {"id": "TreeStump", "cell": Vector2i(0, 2), "anchor": Vector2(84, 327), "collision": Vector2(16, 8)},
+        {"id": "MossyStump", "cell": Vector2i(1, 2), "anchor": Vector2(242, 112), "collision": Vector2(16, 8)},
+        {"id": "FallenLog", "cell": Vector2i(2, 2), "anchor": Vector2(169, 294), "collision": Vector2(27, 8)},
+        {"id": "Campfire", "cell": Vector2i(3, 2), "anchor": Vector2(126, 242), "collision": Vector2(13, 8)},
+        {"id": "WoodenCottage", "cell": Vector2i(0, 3), "anchor": Vector2(55, 102), "collision": Vector2(46, 16)},
+        {"id": "VillageShop", "cell": Vector2i(1, 3), "anchor": Vector2(190, 104), "collision": Vector2(48, 16)},
+        {"id": "TabbyCat", "cell": Vector2i(2, 3), "anchor": Vector2(140, 203)},
+        {"id": "GoldenRetriever", "cell": Vector2i(3, 3), "anchor": Vector2(211, 245)},
     ]
+
     for prop in props:
         var cell: Vector2i = prop["cell"]
-        var atlas_frame := AtlasTexture.new()
-        atlas_frame.atlas = NATURE_SHEET
-        atlas_frame.region = Rect2(cell.x * 32, cell.y * 32, 32, 32)
+        var anchor: Vector2 = prop["anchor"]
+        var frame := AtlasTexture.new()
+        frame.atlas = WORLD_PROPS_ATLAS
+        frame.region = Rect2(cell.x * 64, cell.y * 64, 64, 64)
 
-        var prop_sprite := Sprite2D.new()
-        prop_sprite.texture = atlas_frame
-        prop_sprite.centered = false
-        prop_sprite.position = prop["anchor"] - Vector2(16, 32)
-        prop_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-        prop_sprite.z_index = 2
-        add_child(prop_sprite)
-        nature_sprites.append(prop_sprite)
+        var sprite := Sprite2D.new()
+        sprite.texture = frame
+        sprite.centered = false
+        sprite.position = anchor - Vector2(32, 64)
+        sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+        sprite.z_index = 2
+        sprite.name = String(prop["id"])
+        add_child(sprite)
+        world_prop_sprites.append(sprite)
+
+        if prop.has("collision"):
+            var collision_size: Vector2 = prop["collision"]
+            var collision_offset := Vector2(0, -5)
+            if String(prop["id"]).contains("Tree"):
+                collision_offset = Vector2(0, -6)
+            elif String(prop["id"]).contains("Cottage") or String(prop["id"]).contains("Shop"):
+                collision_offset = Vector2(0, -8)
+            _add_obstacle(String(prop["id"]) + "Collision", anchor + collision_offset, collision_size)
+
+func _create_water_collisions() -> void:
+    # O jogador pode caminhar pela margem e pelo píer; as áreas restantes
+    # do lago são bloqueadas para evitar caminhar sobre a água.
+    _add_obstacle("WaterNorth", Vector2(448, 80), Vector2(384, 160))
+    _add_obstacle("WaterEast", Vector2(512, 192), Vector2(256, 64))
+    _add_obstacle("WaterSouth", Vector2(448, 304), Vector2(384, 160))
+
+func _add_obstacle(obstacle_name: String, center: Vector2, size: Vector2) -> void:
+    var body := StaticBody2D.new()
+    body.name = obstacle_name
+    body.position = center
+    body.collision_layer = 1
+    body.collision_mask = 0
+
+    var collider := CollisionShape2D.new()
+    var rectangle := RectangleShape2D.new()
+    rectangle.size = size
+    collider.shape = rectangle
+    body.add_child(collider)
+    add_child(body)
 
 func _create_water_ripples() -> void:
     var frames := SpriteFrames.new()
@@ -175,7 +212,6 @@ func _draw_grass_details(night: float) -> void:
         draw_rect(Rect2(x, y, 2, 2), Color("d0c77d").lerp(Color("4c9d9e"), night * 0.7))
 
 func _draw_water(night: float) -> void:
-    # Correntes e reflexos em pequenos traços, evitando gradientes realistas.
     for i in range(34):
         var x := 270.0 + fposmod(float(i * 83) + elapsed * (5.0 + float(i % 4) * 1.8), 360.0)
         var y := float((i * 47) % 342) + 8.0
@@ -185,7 +221,6 @@ func _draw_water(night: float) -> void:
         if i % 3 == 0:
             draw_rect(Rect2(roundf(x + 4), roundf(y + 2), 3, 1), Color(0.62, 0.91, 0.91, alpha * 0.7))
 
-    # Pequenas manchas de bioluminescência sob a superfície.
     for i in range(7):
         var px := 315.0 + float((i * 61) % 285)
         var py := 28.0 + float((i * 43) % 300)
