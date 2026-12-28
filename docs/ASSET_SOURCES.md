@@ -15,7 +15,7 @@ Foram combinados em `assets/tilesets/ground_textures_atlas.png`, com quatro vari
 
 Foram selecionados sprites dos pacotes `trees.zip`, `bushes.zip`, `logs-and-stumps.zip`, `houses(1).zip` e `cats-and-dogs(1).zip`, todos fornecidos pelo responsável pelo projeto.
 
-Os sprites selecionados foram reunidos em `assets/environment/world_props_atlas.png`. O manifesto `world_props_atlas.json` registra o arquivo de origem e a célula de cada sprite.
+Os pacotes foram inspecionados e a licença foi preservada no repositório. O atlas combinado chegou a apresentar falha de importação no Godot 4.8 e foi removido desta entrega; os sprites desses pacotes ainda não estão ligados à cena do jogo.
 
 A licença incluída nos pacotes declara que os sprites podem ser usados em projetos pessoais e comerciais, podem ser editados, não exigem atribuição e não podem ser revendidos como pacote isolado. Uma cópia foi preservada em `assets/external/spritelab/LICENSE.txt`.
 
@@ -26,6 +26,10 @@ A licença incluída nos pacotes declara que os sprites podem ser usados em proj
 - `demo_spritesheet.zip`: folha de criaturas aquáticas ainda sem mapeamento confirmado de espécies; não foi ligada ao catálogo para evitar nomes incorretos.
 - `Fishing_Rod_Asset.zip`: contém arquivos Blender/FBX/GLB de um modelo 3D muito pesado. Não foi incluído no projeto 2D para evitar aumentar o repositório e introduzir um asset incompatível com a apresentação atual.
 - `all(1).zip`: pacote agregado redundante dos conjuntos individuais; não foi copiado para evitar duplicação.
+
+## Situação atual
+
+O jogo utiliza nesta versão o spritesheet de natureza 128×64 que já existia no projeto. Os assets SpriteLab recebidos permanecem aprovados pela licença incluída, mas a integração visual dos sprites adicionais está pendente de um atlas reexportado e validado pelo editor Godot.
 
 ## Regra para novas incorporações
 

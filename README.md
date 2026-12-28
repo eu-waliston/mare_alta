@@ -34,8 +34,8 @@ Maré Alta combina a tranquilidade de um pequeno refúgio à beira de um lago co
 - Terreno com texturas 64×64 enviadas para grama e água, com variantes espelhadas para reduzir repetição visual.
 - Tileset de 16×16 mantido como camada de acabamento para margem, píer e detalhes menores.
 - Píer conectado à área de grama, com navegação livre pela margem.
-- Colisões físicas para impedir que o personagem caminhe sobre o lago e atravesse objetos sólidos.
-- Atlas ambiental com árvores, arbustos, vegetação, troncos, tocos, fogueira, casas e animais.
+- Colisões físicas para impedir que o personagem caminhe sobre o lago e atravesse árvores, arbustos e rochas.
+- Spritesheet de natureza existente com árvores, arbusto, juncos, rocha e cogumelos.
 - Ciclo ambiental de dia/noite com transição de paleta.
 - Água com reflexos, ondulações e pequenos pontos de bioluminescência.
 - Personagem com spritesheet próprio, animações idle/caminhada nas quatro direções.

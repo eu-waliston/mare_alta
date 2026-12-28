@@ -2,7 +2,7 @@ extends SceneTree
 ## godot --headless --path . -s tests/test_world_assets.gd
 
 const GROUND_TEXTURE := preload("res://assets/tilesets/ground_textures_atlas.png")
-const WORLD_PROPS := preload("res://assets/environment/world_props_atlas.png")
+const NATURE_SHEET := preload("res://assets/environment/nature_spritesheet.png")
 const GROUND_TILESET := preload("res://assets/tilesets/ground_textures_tileset.tres")
 const DECOR_TILESET := preload("res://assets/tilesets/lake_tileset.tres")
 
@@ -11,8 +11,8 @@ func _initialize() -> void:
     if GROUND_TEXTURE.get_width() != 256 or GROUND_TEXTURE.get_height() != 128:
         push_error("Ground atlas must be 256x128.")
         failures += 1
-    if WORLD_PROPS.get_width() != 256 or WORLD_PROPS.get_height() != 256:
-        push_error("World props atlas must be 256x256.")
+    if NATURE_SHEET.get_width() != 128 or NATURE_SHEET.get_height() != 64:
+        push_error("Nature spritesheet must be 128x64.")
         failures += 1
     if GROUND_TILESET.tile_size != Vector2i(64, 64):
         push_error("Ground TileSet must use 64x64 tiles.")
