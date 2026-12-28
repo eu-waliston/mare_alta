@@ -14,7 +14,7 @@
 - TileSet 64×64 independente para o chão, mantendo a camada de detalhe 16×16 para margem e píer.
 - Reutiliza o spritesheet ambiental 128×64 já presente no projeto, com quatro árvores e quatro elementos de vegetação/rocha.
 - Registra os pacotes SpriteLab recebidos e a licença correspondente para incorporação futura, após validação do atlas exportado.
-- Colisões físicas para áreas de água, árvores, arbustos, objetos e construções.
+- Colisões físicas para a água e para os objetos ambientais que possuem colisores (árvores, arbusto e rocha).
 - Movimentação do personagem pela margem e pelo píer.
 - Teste automatizado para verificar dimensões e carregamento dos novos atlas/TileSets.
 
