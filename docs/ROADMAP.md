@@ -4,8 +4,9 @@
 
 - [x] Integrar as texturas de grama e água 64×64 em um atlas com variantes.
 - [x] Preservar o tileset de 16×16 para margem, píer e acabamento.
-- [x] Integrar atlas de árvores, arbustos, madeira, construções e animais.
-- [x] Registrar manifesto e licença dos sprites ambientais.
+- [x] Reutilizar o spritesheet de natureza já existente para árvores e objetos ambientais básicos.
+- [x] Preservar a licença dos pacotes SpriteLab recebidos.
+- [ ] Reexportar e validar os novos sprites de árvores, casas, troncos e animais em atlas compatível com Godot.
 - [x] Liberar movimentação pela margem e pelo píer.
 - [x] Bloquear água e objetos sólidos com colisões físicas.
 - [x] Preservar o ciclo dia/noite, água animada e sistema de pesca.

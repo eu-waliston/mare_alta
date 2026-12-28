@@ -43,16 +43,17 @@ Dimensão: `128 × 128 px`; tile: `16 × 16 px`; grade: `8 × 8`.
 
 Este atlas continua responsável pela faixa de margem, tábuas do píer e pequenos detalhes. Ele é utilizado pela camada `DecorTiles`, sobre o terreno de 64 px em `GroundTiles`.
 
-## Atlas de objetos ambientais — versão 0.4.0
+## Vegetação e objetos do lago
 
-Arquivos:
+Arquivo: `assets/environment/nature_spritesheet.png`  
+Dimensão: `128 × 64 px`; quadro: `32 × 32 px`; grade: `4 × 2`.
 
-- `assets/environment/world_props_atlas.png`
-- `assets/environment/world_props_atlas.json`
+- Linha 0: quatro variações de árvores.
+- Linha 1: arbusto, juncos, rocha e cogumelos luminosos.
 
-Dimensão: `256 × 256 px`; célula: `64 × 64 px`; grade: `4 × 4`.
+O `World` instancia os oito elementos por `AtlasTexture`, com âncora inferior central. Colisões são adicionadas às árvores, arbusto e rocha.
 
-Contém quatro árvores, quatro elementos de vegetação, quatro elementos de madeira/fogueira, duas construções e dois animais. O manifesto JSON informa o pacote/arquivo de origem e a coordenada de cada célula. Os objetos são alinhados pelo centro inferior para que a posição de ancoragem represente a base do sprite.
+Os pacotes adicionais recebidos ficam documentados em `docs/ASSET_SOURCES.md` e serão integrados somente após a validação do atlas exportado no Godot.
 
 ## Efeito de água
 

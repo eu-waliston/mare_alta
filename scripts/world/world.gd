@@ -7,7 +7,7 @@ signal period_changed(period: String)
 const FishingState = preload("res://scripts/systems/fishing_controller.gd").State
 const GROUND_TILESET: TileSet = preload("res://assets/tilesets/ground_textures_tileset.tres")
 const DECOR_TILESET: TileSet = preload("res://assets/tilesets/lake_tileset.tres")
-const WORLD_PROPS_ATLAS: Texture2D = preload("res://assets/environment/world_props_atlas.png")
+const NATURE_SHEET: Texture2D = preload("res://assets/environment/nature_spritesheet.png")
 const WATER_RIPPLE_SHEET: Texture2D = preload("res://assets/vfx/water_ripple_sheet.png")
 
 @export var day_length_seconds: float = 240.0
@@ -95,38 +95,30 @@ func _build_lake_tiles() -> void:
         decor_tiles.set_cell(decoration["cell"], 0, decoration["atlas"])
 
 func _create_world_props() -> void:
-    # Atlas 4x4 com sprites 64x64, alinhados pelo centro inferior.
-    # As coordenadas de âncora representam os pés/base de cada objeto.
+    # Usa o spritesheet 128x64 já presente e reimportado pelo projeto.
+    # Cada célula mede 32x32 px, com âncora no centro inferior.
     var props: Array[Dictionary] = [
-        {"id": "OakTree", "cell": Vector2i(0, 0), "anchor": Vector2(104, 148), "collision": Vector2(16, 10)},
-        {"id": "PineTree", "cell": Vector2i(1, 0), "anchor": Vector2(34, 286), "collision": Vector2(14, 10)},
-        {"id": "WillowTree", "cell": Vector2i(2, 0), "anchor": Vector2(235, 145), "collision": Vector2(14, 10)},
-        {"id": "BirchTree", "cell": Vector2i(3, 0), "anchor": Vector2(222, 326), "collision": Vector2(14, 10)},
-        {"id": "GreenBush", "cell": Vector2i(0, 1), "anchor": Vector2(132, 130), "collision": Vector2(24, 9)},
-        {"id": "BlueberryBush", "cell": Vector2i(1, 1), "anchor": Vector2(226, 275), "collision": Vector2(22, 9)},
-        {"id": "Fern", "cell": Vector2i(2, 1), "anchor": Vector2(40, 208), "collision": Vector2(14, 7)},
-        {"id": "TallGrass", "cell": Vector2i(3, 1), "anchor": Vector2(135, 333), "collision": Vector2(18, 6)},
-        {"id": "TreeStump", "cell": Vector2i(0, 2), "anchor": Vector2(84, 327), "collision": Vector2(16, 8)},
-        {"id": "MossyStump", "cell": Vector2i(1, 2), "anchor": Vector2(242, 112), "collision": Vector2(16, 8)},
-        {"id": "FallenLog", "cell": Vector2i(2, 2), "anchor": Vector2(169, 294), "collision": Vector2(27, 8)},
-        {"id": "Campfire", "cell": Vector2i(3, 2), "anchor": Vector2(126, 242), "collision": Vector2(13, 8)},
-        {"id": "WoodenCottage", "cell": Vector2i(0, 3), "anchor": Vector2(55, 102), "collision": Vector2(46, 16)},
-        {"id": "VillageShop", "cell": Vector2i(1, 3), "anchor": Vector2(190, 104), "collision": Vector2(48, 16)},
-        {"id": "TabbyCat", "cell": Vector2i(2, 3), "anchor": Vector2(140, 203)},
-        {"id": "GoldenRetriever", "cell": Vector2i(3, 3), "anchor": Vector2(211, 245)},
+        {"id": "OakTree", "cell": Vector2i(0, 0), "anchor": Vector2(48, 78), "collision": Vector2(14, 8)},
+        {"id": "PineTree", "cell": Vector2i(1, 0), "anchor": Vector2(112, 62), "collision": Vector2(12, 8)},
+        {"id": "WillowTree", "cell": Vector2i(2, 0), "anchor": Vector2(205, 83), "collision": Vector2(14, 8)},
+        {"id": "BirchTree", "cell": Vector2i(3, 0), "anchor": Vector2(48, 318), "collision": Vector2(12, 8)},
+        {"id": "GreenBush", "cell": Vector2i(0, 1), "anchor": Vector2(180, 312), "collision": Vector2(16, 7)},
+        {"id": "Reeds", "cell": Vector2i(1, 1), "anchor": Vector2(228, 115)},
+        {"id": "Rock", "cell": Vector2i(2, 1), "anchor": Vector2(38, 205), "collision": Vector2(10, 6)},
+        {"id": "GlowMushrooms", "cell": Vector2i(3, 1), "anchor": Vector2(218, 270)}
     ]
 
     for prop in props:
         var cell: Vector2i = prop["cell"]
         var anchor: Vector2 = prop["anchor"]
         var frame := AtlasTexture.new()
-        frame.atlas = WORLD_PROPS_ATLAS
-        frame.region = Rect2(cell.x * 64, cell.y * 64, 64, 64)
+        frame.atlas = NATURE_SHEET
+        frame.region = Rect2(cell.x * 32, cell.y * 32, 32, 32)
 
         var sprite := Sprite2D.new()
         sprite.texture = frame
         sprite.centered = false
-        sprite.position = anchor - Vector2(32, 64)
+        sprite.position = anchor - Vector2(16, 32)
         sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
         sprite.z_index = 2
         sprite.name = String(prop["id"])
@@ -135,12 +127,7 @@ func _create_world_props() -> void:
 
         if prop.has("collision"):
             var collision_size: Vector2 = prop["collision"]
-            var collision_offset := Vector2(0, -5)
-            if String(prop["id"]).contains("Tree"):
-                collision_offset = Vector2(0, -6)
-            elif String(prop["id"]).contains("Cottage") or String(prop["id"]).contains("Shop"):
-                collision_offset = Vector2(0, -8)
-            _add_obstacle(String(prop["id"]) + "Collision", anchor + collision_offset, collision_size)
+            _add_obstacle(String(prop["id"]) + "Collision", anchor + Vector2(0, -4), collision_size)
 
 func _create_water_collisions() -> void:
     # O jogador pode caminhar pela margem e pelo píer; as áreas restantes

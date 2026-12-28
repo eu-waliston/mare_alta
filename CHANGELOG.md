@@ -1,14 +1,20 @@
 # Changelog
 
+## 0.4.1 — correção de importação e estabilidade
+
+### Corrigido
+- Remove o atlas ambiental PNG que falhava na importação do Godot 4.8.
+- Reutiliza o spritesheet de natureza 128×64 já existente e reimportado corretamente.
+- Mantém a movimentação pela margem e píer, com colisões em objetos do cenário.
+
 ## 0.4.0 — integração de assets e exploração inicial
 
 ### Adicionado
 - Atlas de terreno 256×128 com quatro variantes de grama e quatro de água, baseado nas texturas 64×64 fornecidas para o projeto.
 - TileSet 64×64 independente para o chão, mantendo a camada de detalhe 16×16 para margem e píer.
-- Atlas ambiental 256×256 com árvores, arbustos, vegetação, tocos, tronco, fogueira, casas e animais selecionados dos pacotes SpriteLab.
-- Manifesto JSON com a origem e a coordenada dos sprites do atlas ambiental.
-- Documento de fontes/licenças em `docs/ASSET_SOURCES.md` e cópia da licença SpriteLab.
-- Colisões físicas para áreas de água, árvores, arbustos, objetos e construções.
+- Reutiliza o spritesheet ambiental 128×64 já presente no projeto, com quatro árvores e quatro elementos de vegetação/rocha.
+- Registra os pacotes SpriteLab recebidos e a licença correspondente para incorporação futura, após validação do atlas exportado.
+- Colisões físicas para a água e para os objetos ambientais que possuem colisores (árvores, arbusto e rocha).
 - Movimentação do personagem pela margem e pelo píer.
 - Teste automatizado para verificar dimensões e carregamento dos novos atlas/TileSets.
 
