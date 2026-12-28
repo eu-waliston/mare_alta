@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fish_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "traira"
+nome = "Traíra"
+raridade = "Incomum"
+chance = 3.0
+peso_min = 0.5
+peso_max = 3.0
+valor_por_kg = 22
+resistencia = 0.5
