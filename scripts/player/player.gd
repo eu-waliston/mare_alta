@@ -1,11 +1,11 @@
 extends CharacterBody2D
 class_name MareAltaPlayer
-## Personagem animado em pixel art. A folha usa 4 direções e 4 quadros por direção.
+## Personagem animado em pixel art. A movimentação acontece pela margem e pelo píer.
 
 const PLAYER_SHEET: Texture2D = preload("res://assets/characters/player_spritesheet.png")
 
 @export var speed: float = 74.0
-@export var movement_bounds := Rect2(164.0, 174.0, 178.0, 36.0)
+@export var movement_bounds := Rect2(16.0, 16.0, 608.0, 352.0)
 
 var input_locked: bool = false
 var facing: String = "down"
